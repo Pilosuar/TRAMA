@@ -1,8 +1,17 @@
 -- ============================================================
--- RLS deny-by-default en las 4 tablas (rúbrica criterio 5)
+-- RLS + políticas visibles en las 4 tablas (rúbrica criterio 5)
 --   categorias, productos, clientes, ventas
--- Sin políticas: solo la service key (bypass RLS) accede;
--- la key pública (anon) no ve ni una fila.
+--
+-- Estado resultante (deny-by-default, ahora VISIBLE en
+-- Supabase > Authentication > Policies):
+--   * RLS activo en las 4 tablas
+--   * 1 política por tabla: "sin_acceso_publico" deniega todo
+--     a los roles públicos (anon, authenticated)
+--   * La service key (BYPASSRLS) no queda afectada: el servidor
+--     Django sigue leyendo y escribiendo con normalidad
+--   * El navegador nunca habla con Supabase, por eso el público
+--     no necesita ningún permiso
+--
 -- Idempotente: se puede ejecutar cuantas veces se quiera.
 -- Ejecutar en el SQL Editor de Supabase (rol postgres).
 -- ============================================================
@@ -13,27 +22,41 @@ alter table public.productos   enable row level security;
 alter table public.clientes    enable row level security;
 alter table public.ventas      enable row level security;
 
--- 2) Garantizar estado deny-by-default: eliminar cualquier política
---    que haya creado alguien (p. ej. una lectura pública accidental)
-do $$
-declare
-	p record;
-begin
-	for p in
-		select policyname, tablename
-		from pg_policies
-		where schemaname = 'public'
-			and tablename in ('categorias', 'productos', 'clientes', 'ventas')
-	loop
-		execute format('drop policy %I on public.%I', p.policyname, p.tablename);
-	end loop;
-end $$;
+-- 2) Política explícita por tabla: denegar TODO al público.
+--    Sin política, RLS ya deniega; con ella, la denegación queda
+--    documentada y visible en el dashboard de Supabase.
+drop policy if exists "sin_acceso_publico" on public.categorias;
+create policy "sin_acceso_publico" on public.categorias
+	for all to anon, authenticated
+	using (false) with check (false);
 
--- 3) Verificación: las 4 deben dar rls_activa = true
---    y la query pública (anon) debe devolver 0 filas
-select c.relname as tabla, c.relrowsecurity as rls_activa
+drop policy if exists "sin_acceso_publico" on public.productos;
+create policy "sin_acceso_publico" on public.productos
+	for all to anon, authenticated
+	using (false) with check (false);
+
+drop policy if exists "sin_acceso_publico" on public.clientes;
+create policy "sin_acceso_publico" on public.clientes
+	for all to anon, authenticated
+	using (false) with check (false);
+
+drop policy if exists "sin_acceso_publico" on public.ventas;
+create policy "sin_acceso_publico" on public.ventas
+	for all to anon, authenticated
+	using (false) with check (false);
+
+-- 3) Verificación: las 4 deben dar rls_activa = true y politicas = 1
+select c.relname as tabla,
+	c.relrowsecurity as rls_activa,
+	coalesce(p.n_politicas, 0) as politicas
 from pg_class c
 join pg_namespace n on n.oid = c.relnamespace
+left join (
+	select tablename, count(*) as n_politicas
+	from pg_policies
+	where schemaname = 'public'
+	group by tablename
+) p on p.tablename = c.relname
 where n.nspname = 'public'
 	and c.relname in ('categorias', 'productos', 'clientes', 'ventas')
 order by c.relname;
