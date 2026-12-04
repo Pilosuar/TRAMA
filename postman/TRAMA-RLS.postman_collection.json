@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "TRAMA - Prueba RLS (Supabase)",
+    "description": "Demostración de RLS deny-by-default con políticas visibles.\n\n**Configuración:** abre la colección → pestaña *Variables* y rellena `SUPABASE_URL`, `ANON_KEY` y `SERVICE_KEY` con los valores de tu `.env`.\n\n**Flujo sugerido:**\n1. Ejecuta la carpeta 1 con la key pública → todo devuelve `[]` (si ejecutas ANTES del script SQL, `productos` devolverá filas: ese es el antes/después).\n2. Ejecuta la carpeta 2 con la service key → devuelven las filas reales (el servidor Django hace exactamente esto).\n3. Ejecuta la carpeta 3 → el INSERT con key pública falla con 42501 y la fila no se crea.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "SUPABASE_URL", "value": "", "type": "string" },
+    { "key": "ANON_KEY", "value": "", "type": "string" },
+    { "key": "SERVICE_KEY", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Key pública (anon) — esperado: 200 y []",
+      "description": "Rol `anon`: la política `sin_acceso_publico` tiene `using (false)`, así que no hay fila que corresponda → arreglo vacío. Si el RLS estuviera apagado, aquí verías las filas reales.",
+      "item": [
+        {
+          "name": "GET categorias → []",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ANON_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/categorias?select=*&limit=100",
+            "description": "Esperado: `200` con cuerpo `[]`. (La tabla tiene 16 categorías sembradas: si aparecen, RLS está apagado.)"
+          }
+        },
+        {
+          "name": "GET productos → []",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ANON_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/productos?select=*&limit=100",
+            "description": "Esperado: `200` con cuerpo `[]`. **Antes de ejecutar el script SQL devuelve las filas reales** — ése es el hueco que cierra la política."
+          }
+        },
+        {
+          "name": "GET clientes → []",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ANON_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/clientes?select=*&limit=100",
+            "description": "Esperado: `200` con `[]`. Datos personales: nunca visibles para el público."
+          }
+        },
+        {
+          "name": "GET ventas → []",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ANON_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/ventas?select=*&limit=100",
+            "description": "Esperado: `200` con `[]`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Service key (servidor) — esperado: filas reales",
+      "description": "Rol `service_role`: tiene BYPASSRLS, se salta las policies y ve todo. Es lo que usa Django en el servidor; esta key nunca llega al navegador.",
+      "item": [
+        {
+          "name": "GET categorias → 16 filas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{SERVICE_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SERVICE_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/categorias?select=*&limit=100",
+            "description": "Esperado: `200` con las categorías reales."
+          }
+        },
+        {
+          "name": "GET productos → filas reales",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{SERVICE_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SERVICE_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/productos?select=*,categorias(nombre)&limit=100",
+            "description": "Esperado: `200` con productos + embed de categoría (igual que el catálogo en producción)."
+          }
+        },
+        {
+          "name": "GET clientes → filas reales",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{SERVICE_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SERVICE_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/clientes?select=*&limit=100",
+            "description": "Esperado: `200` con los compradores."
+          }
+        },
+        {
+          "name": "GET ventas → filas reales",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{SERVICE_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SERVICE_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/ventas?select=*,clientes(*)&limit=100",
+            "description": "Esperado: `200` con ventas + embed del comprador."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Escritura: público denegado vs servidor",
+      "description": "Mismo endpoint, distinta key: el público no escribe nada (42501), el servidor sí.",
+      "item": [
+        {
+          "name": "POST categorias con anon → debe FALLAR",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ANON_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"NO_DEBE_CREARSE_RLS\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/rest/v1/categorias",
+            "description": "Esperado: `401` con `\"code\":\"42501\"` → `new row violates row-level security policy for table \"categorias\"`. La fila NO se crea (política `with check (false)`)."
+          }
+        },
+        {
+          "name": "POST categorias con service → debe CREAR (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SERVICE_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SERVICE_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba_RLS_postman\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/rest/v1/categorias",
+            "description": "Esperado: `201` con la fila creada. Bórrala con la petición siguiente."
+          }
+        },
+        {
+          "name": "DELETE categorias con service → limpia la prueba (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "apikey", "value": "{{SERVICE_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SERVICE_KEY}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/categorias?nombre=eq.Prueba_RLS_postman",
+            "description": "Esperado: `204` — elimina la categoría de prueba para dejar la base limpia."
+          }
+        }
+      ]
+    }
+  ]
+}
