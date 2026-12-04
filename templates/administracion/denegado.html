@@ -1,0 +1,16 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Acceso denegado{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho denegado">
+	<h1>Acceso denegado</h1>
+	<p class="admin-sub">Tu cuenta no tiene permiso para ver esta sección.</p>
+	{% if request.session.fb_rol %}
+	<p class="admin-note">Rol actual: <strong>{{ request.session.fb_rol }}</strong></p>
+	{% else %}
+	<p class="admin-note">Tu cuenta no tiene un rol asignado en Firebase.</p>
+	{% endif %}
+	<a class="admin-btn" href="{% url 'administracion:panel' %}">Volver al panel</a>
+</div>
+{% endblock %}

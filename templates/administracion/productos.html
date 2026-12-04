@@ -1,0 +1,56 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Productos{% endblock %}
+
+{% block contenido %}
+	<div class="admin-card ancho">
+		<div class="admin-titulo">
+			<h1>Productos</h1>
+			<a class="admin-btn pequeno" href="{% url 'administracion:producto_crear' %}">+ Agregar</a>
+		</div>
+
+		{% if productos %}
+			<div class="tabla-scroll">
+				<table class="tabla-productos">
+					<thead>
+						<tr>
+							<th>Imagen</th>
+							<th>Nombre</th>
+							<th>Precio</th>
+							<th>Talla</th>
+							<th>Stock</th>
+							<th>Categoría</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for p in productos %}
+						<tr>
+							<td>
+							{% if p.imagen %}
+								<img class="miniatura" src="{{ p.url_imagen }}" alt="{{ p.nombre }}">
+							{% else %}
+								<span class="sin-imagen">sin foto</span>
+							{% endif %}
+							</td>
+							<td>{{ p.nombre }}</td>
+							<td>${{ p.precio }}</td>
+							<td>{{ p.talla }}</td>
+							<td>{{ p.stock }}</td>
+							<td>{{ p.categoria|default:"—" }}</td>
+							<td class="acciones">
+								<a class="btn-editar" href="{% url 'administracion:producto_editar' p.id %}">Editar</a>
+								<a class="btn-eliminar" href="{% url 'administracion:producto_eliminar' p.id %}">Eliminar</a>
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% else %}
+			<p class="estado-vacio">No hay productos todavía. ¡Agrega el primero!</p>
+		{% endif %}
+
+		<a class="admin-enlace" href="{% url 'administracion:panel' %}">← Volver al panel</a>
+	</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Tienda de ropa</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+</head>
+<body>
+	<header>
+		<nav>
+			<a href="{% url 'catalogo:index' %}" class="nav-logo">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa">
+			</a>
+			<ul>
+				<li><a href="{% url 'catalogo:index' %}">Inicio</a></li>
+				<li><a href="{% url 'catalogo:shop_main' %}">Catálogo</a></li>
+				<li><a href="{% url 'carrito:ver' %}">Carrito{% if CARRITO_CONTADOR %} ({{ CARRITO_CONTADOR }}){% endif %}</a></li>
+				<li><a href="{% url 'administracion:login' %}">Administración</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<section class="hero-video">
+		<video src="{% static 'video_1.mp4' %}" autoplay muted loop playsinline preload="auto"></video>
+		<div class="hero-overlay">
+			<div class="hero-texto">
+				<h1>TRAMA</h1>
+				<p>Ropa con estilo para cada ocasión. Descubre colecciones únicas, prendas de calidad y los mejores precios, con envíos a todo el país y cambios sin complicaciones.</p>
+			</div>
+		</div>
+	</section>
+
+	<main>
+		{% block main %}
+		<section class="info-block dark">
+			<div class="info-inner">
+				<div class="info-texto">
+					<h2>Nueva Colección Otoño–Invierno</h2>
+					<p>Descubre los modelos que marcarán la temporada: abrigos de lana natural, suéteres tejidos a mano y accesorios que combinan comodidad y estilo. Cada pieza nace en nuestro taller, con patrones exclusivos que solo encontrarás aquí.</p>
+					<p>Esta semana llegaron más de 100 prendas nuevas, con tallas del 0 al 40 y una variedad de colores pensada para combinar con todo.</p>
+				</div>
+				<div class="info-imagen">
+					<img src="{% static 'img/coleccion.svg' %}" alt="Nueva colección de otoño invierno">
+				</div>
+			</div>
+		</section>
+
+		<section class="info-block light reverse">
+			<div class="info-inner">
+				<div class="info-texto">
+					<h2>Moda con propósito</h2>
+					<p>El 70% de nuestras prendas se fabrica con algodón orgánico, fibras recicladas y tintes de bajo impacto. Trabajamos con talleres locales que garantizan condiciones justas para quienes confeccionan cada prenda.</p>
+					<p>Al comprar con nosotros apoyas una cadena de producción responsable, de principio a fin, sin renunciar a la calidad ni al diseño.</p>
+				</div>
+				<div class="info-imagen">
+					<img src="{% static 'img/sostenible.svg' %}" alt="Moda sostenible">
+				</div>
+			</div>
+		</section>
+
+		<section class="info-block dark">
+			<div class="info-inner">
+				<div class="info-texto">
+					<h2>Envíos a todo el país</h2>
+					<p>Tu pedido llega a tu puerta en aproximadamente 48 horas. Los envíos son gratuitos en compras superiores a $999 y puedes rastrear tu paquete en tiempo real desde nuestra página.</p>
+					<p>¿No te quedó la talla? Cambios y devoluciones sin costo durante los primeros 30 días, sin trámites complicados.</p>
+				</div>
+				<div class="info-imagen">
+					<img src="{% static 'img/envios.svg' %}" alt="Envíos en 48 horas">
+				</div>
+			</div>
+		</section>
+
+		<section class="info-block light reverse">
+			<div class="info-inner">
+				<div class="info-texto">
+					<h2>Club de clientes</h2>
+					<p>Regístrate gratis y acumula un punto por cada $10 de compra. Canjéalos por descuentos, envíos gratis y acceso anticipado a nuestras rebajas.</p>
+					<p>Los miembros del club reciben un 15% de descuento en su cumpleaños, ventas privadas cada mes y sorpresas exclusivas durante el año.</p>
+				</div>
+				<div class="info-imagen">
+					<img src="{% static 'img/club.svg' %}" alt="Club de clientes">
+				</div>
+			</div>
+		</section>
+		{% endblock %}
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-marca">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa" class="footer-logo">
+				<p>&copy; 2026 Tienda de ropa. Todos los derechos reservados.</p>
+			</div>
+
+			<div class="footer-col">
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="#">Sobre nosotros</a></li>
+					<li><a href="#">Nuestras tiendas</a></li>
+					<li><a href="#">Medios de pago</a></li>
+					<li><a href="#">Trabaja con nosotros</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="#">Preguntas frecuentes</a></li>
+					<li><a href="#">Rastreo de pedidos</a></li>
+					<li><a href="#">Envíos y entregas</a></li>
+					<li><a href="#">Cambios y devoluciones</a></li>
+					<li><a href="#">Contáctanos</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Legales</h3>
+				<ul>
+					<li><a href="#">Aviso de privacidad</a></li>
+					<li><a href="#">Términos y condiciones</a></li>
+					<li><a href="#">Política de cookies</a></li>
+					<li><a href="#">Política de envíos</a></li>
+				</ul>
+			</div>
+		</div>
+	</footer>
+
+	<script src="{% static 'js/hero.js' %}"></script>
+</body>
+</html>

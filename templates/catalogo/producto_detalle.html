@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{ producto.nombre }} — TRAMA</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+</head>
+<body>
+	<header>
+		<nav>
+			<a href="{% url 'catalogo:index' %}" class="nav-logo">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa">
+			</a>
+			<ul>
+				<li><a href="{% url 'catalogo:index' %}">Inicio</a></li>
+				<li><a href="{% url 'catalogo:shop_main' %}">Catálogo</a></li>
+				<li><a href="{% url 'carrito:ver' %}">Carrito{% if CARRITO_CONTADOR %} ({{ CARRITO_CONTADOR }}){% endif %}</a></li>
+				<li><a href="{% url 'administracion:login' %}">Administración</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<main>
+		{% if messages %}
+			<div class="mensajes mensajes-detalle">
+				{% for m in messages %}
+					<p class="mensaje {{ m.tags }}">{{ m }}</p>
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		<section class="detalle">
+			<a class="detalle-volver" href="{% url 'catalogo:shop_main' %}">← Volver al catálogo</a>
+
+			<div class="detalle-cuerpo">
+				<div class="detalle-imagen">
+					{% if producto.imagen %}
+						<img src="{{ producto.url_imagen }}" alt="{{ producto.nombre }}">
+					{% else %}
+						<div class="detalle-sin-foto">Sin imagen</div>
+					{% endif %}
+				</div>
+
+				<div class="detalle-info">
+					<h1>{{ producto.nombre }}</h1>
+					<p class="detalle-precio">${{ producto.precio|floatformat:2 }}</p>
+					<p class="detalle-meta">
+						<span class="detalle-chip">Talla {{ producto.talla }}</span>
+						{% if producto.categoria %}<span class="detalle-chip">{{ producto.categoria }}</span>{% endif %}
+					</p>
+					{% if producto.descripcion %}
+						<p class="detalle-desc">{{ producto.descripcion }}</p>
+					{% endif %}
+					{% if producto.stock > 0 %}
+						<p class="detalle-stock disponible">Disponible: {{ producto.stock }} en existencias</p>
+					{% else %}
+						<p class="detalle-stock agotado">Agotado</p>
+					{% endif %}
+
+					<form class="detalle-agregar" method="post" action="{% url 'carrito:agregar' producto.id %}">
+						{% csrf_token %}
+						<label for="cantidad">Cantidad</label>
+						<input type="number" id="cantidad" name="cantidad" value="1" min="1" max="{{ producto.stock }}">
+						<button type="submit" {% if producto.stock == 0 %}disabled{% endif %}>
+							{% if producto.stock > 0 %}Agregar al carrito{% else %}Sin stock{% endif %}
+						</button>
+					</form>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-marca">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa" class="footer-logo">
+				<p>&copy; 2026 Tienda de ropa. Todos los derechos reservados.</p>
+			</div>
+
+			<div class="footer-col">
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="#">Sobre nosotros</a></li>
+					<li><a href="#">Nuestras tiendas</a></li>
+					<li><a href="#">Medios de pago</a></li>
+					<li><a href="#">Trabaja con nosotros</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="#">Preguntas frecuentes</a></li>
+					<li><a href="#">Rastreo de pedidos</a></li>
+					<li><a href="#">Envíos y entregas</a></li>
+					<li><a href="#">Cambios y devoluciones</a></li>
+					<li><a href="#">Contáctanos</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Legales</h3>
+				<ul>
+					<li><a href="#">Aviso de privacidad</a></li>
+					<li><a href="#">Términos y condiciones</a></li>
+					<li><a href="#">Política de cookies</a></li>
+					<li><a href="#">Política de envíos</a></li>
+				</ul>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

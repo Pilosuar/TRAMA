@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Carrito — TRAMA</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+</head>
+<body>
+	<header>
+		<nav>
+			<a href="{% url 'catalogo:index' %}" class="nav-logo">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa">
+			</a>
+			<ul>
+				<li><a href="{% url 'catalogo:index' %}">Inicio</a></li>
+				<li><a href="{% url 'catalogo:shop_main' %}">Catálogo</a></li>
+				<li><a href="{% url 'carrito:ver' %}">Carrito{% if CARRITO_CONTADOR %} ({{ CARRITO_CONTADOR }}){% endif %}</a></li>
+				<li><a href="{% url 'administracion:login' %}">Administración</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<main>
+		<section class="carrito">
+			<h1>Tu carrito</h1>
+
+			{% if messages %}
+				<div class="mensajes">
+					{% for m in messages %}
+						<p class="mensaje {{ m.tags }}">{{ m }}</p>
+					{% endfor %}
+				</div>
+			{% endif %}
+
+			{% if lineas %}
+				<div class="carrito-cuerpo">
+					<div class="carrito-lineas">
+						{% for linea in lineas %}
+						<div class="carrito-linea">
+							{% if linea.producto.imagen %}
+								<img class="carrito-img" src="{{ linea.producto.url_imagen }}" alt="{{ linea.producto.nombre }}">
+							{% else %}
+								<div class="carrito-img carrito-img-vacia">Sin foto</div>
+							{% endif %}
+
+							<div class="carrito-info">
+								<a class="carrito-nombre" href="{% url 'catalogo:producto_detalle' linea.producto.id %}">{{ linea.producto.nombre }}</a>
+								<p class="carrito-meta">Talla {{ linea.producto.talla }}{% if linea.producto.categoria %} · {{ linea.producto.categoria }}{% endif %}</p>
+								<p class="carrito-precio-unit">${{ linea.producto.precio|floatformat:2 }} c/u</p>
+							</div>
+
+							<form class="carrito-cantidad" method="post" action="{% url 'carrito:actualizar' linea.producto.id %}">
+								{% csrf_token %}
+								<label for="cant-{{ linea.producto.id }}">Cant.</label>
+								<input type="number" id="cant-{{ linea.producto.id }}" name="cantidad" value="{{ linea.cantidad }}" min="0" max="{{ linea.producto.stock }}">
+								<button type="submit" class="btn-actualizar">Actualizar</button>
+							</form>
+
+							<div class="carrito-subtotal">
+								<p class="carrito-subtotal-valor">${{ linea.subtotal|floatformat:2 }}</p>
+								<form method="post" action="{% url 'carrito:eliminar' linea.producto.id %}">
+									{% csrf_token %}
+									<button type="submit" class="carrito-eliminar">Eliminar</button>
+								</form>
+							</div>
+						</div>
+						{% endfor %}
+					</div>
+
+					<aside class="carrito-resumen">
+						<h2>Resumen</h2>
+						<div class="carrito-resumen-fila">
+							<span>Artículos</span>
+							<span>{{ CARRITO_CONTADOR }}</span>
+						</div>
+						<div class="carrito-resumen-fila carrito-total">
+							<span>Total</span>
+							<span>${{ total|floatformat:2 }}</span>
+						</div>
+						<a class="btn-finalizar" href="{% url 'carrito:pago' %}">Finalizar compra</a>
+						<form method="post" action="{% url 'carrito:vaciar' %}">
+							{% csrf_token %}
+							<button type="submit" class="btn-vaciar">Vaciar carrito</button>
+						</form>
+						<a class="seguir-comprando" href="{% url 'catalogo:shop_main' %}">← Seguir comprando</a>
+					</aside>
+				</div>
+			{% else %}
+				<div class="carrito-vacio">
+					<p>Tu carrito está vacío.</p>
+					<a class="btn-seguir" href="{% url 'catalogo:shop_main' %}">Ir al catálogo</a>
+				</div>
+			{% endif %}
+		</section>
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-marca">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa" class="footer-logo">
+				<p>&copy; 2026 Tienda de ropa. Todos los derechos reservados.</p>
+			</div>
+
+			<div class="footer-col">
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="#">Sobre nosotros</a></li>
+					<li><a href="#">Nuestras tiendas</a></li>
+					<li><a href="#">Medios de pago</a></li>
+					<li><a href="#">Trabaja con nosotros</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="#">Preguntas frecuentes</a></li>
+					<li><a href="#">Rastreo de pedidos</a></li>
+					<li><a href="#">Envíos y entregas</a></li>
+					<li><a href="#">Cambios y devoluciones</a></li>
+					<li><a href="#">Contáctanos</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Legales</h3>
+				<ul>
+					<li><a href="#">Aviso de privacidad</a></li>
+					<li><a href="#">Términos y condiciones</a></li>
+					<li><a href="#">Política de cookies</a></li>
+					<li><a href="#">Política de envíos</a></li>
+				</ul>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

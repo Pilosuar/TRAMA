@@ -1,0 +1,41 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Eliminar venta{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Eliminar venta</h1>
+		<a class="admin-btn pequeno" href="{% url 'administracion:venta_detalle' venta.id %}">← Volver</a>
+	</div>
+
+	<div class="venta-datos">
+		<div>
+			<span>Comprador</span>
+			<strong>{{ venta.nombres }} {{ venta.apellidos }}</strong>
+		</div>
+		<div>
+			<span>Fecha</span>
+			<strong>{{ venta.creado_en|slice:":16"|cut:"T" }}</strong>
+		</div>
+		<div>
+			<span>Total</span>
+			<strong>${{ venta.total|floatformat:2 }}</strong>
+		</div>
+		<div>
+			<span>Folio</span>
+			<strong>{{ venta.id }}</strong>
+		</div>
+	</div>
+
+	<p class="admin-note">
+		Se eliminará la venta <strong>y su detalle en Firestore</strong> (productos, precios y cantidades).
+		Esta acción no se puede deshacer.
+	</p>
+
+	<form method="post" class="admin-form">
+		{% csrf_token %}
+		<button type="submit" class="btn-peligro">Sí, eliminar venta</button>
+	</form>
+</div>
+{% endblock %}

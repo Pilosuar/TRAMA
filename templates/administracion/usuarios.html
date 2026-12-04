@@ -1,0 +1,53 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Usuarios{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Usuarios</h1>
+		<a class="admin-btn pequeno" href="{% url 'administracion:registro' %}">+ Crear cuenta</a>
+	</div>
+	<p class="admin-sub">Roles guardados en Firestore (colección usuarios)</p>
+
+	<div class="tabla-scroll">
+	<table class="tabla-productos">
+		<thead>
+			<tr>
+				<th>Correo</th>
+				<th>Nombre</th>
+				<th>Rol</th>
+				<th>Acciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for u in usuarios %}
+			<tr>
+				<td>{{ u.email }}</td>
+				<td>{{ u.nombres }} {{ u.apellidos }}</td>
+				<td><span class="rol-{{ u.rol|default:'ninguno' }}">{{ u.rol|default:"sin rol" }}</span></td>
+				<td class="acciones">
+					<form method="post" action="{% url 'administracion:usuario_cambiar_rol' u.uid %}" class="rol-form">
+						{% csrf_token %}
+						<select name="rol" aria-label="Cambiar rol de {{ u.email }}" onchange="this.form.submit()">
+							{% for r in roles %}
+							<option value="{{ r }}" {% if u.rol == r %}selected{% endif %}>{{ r }}</option>
+							{% endfor %}
+						</select>
+					</form>
+					<form method="post" action="{% url 'administracion:usuario_eliminar' u.uid %}" onsubmit="return confirm('¿Eliminar el perfil de {{ u.email }}? Dejará de poder entrar al panel.');">
+						{% csrf_token %}
+						<button type="submit" class="btn-eliminar">Eliminar</button>
+					</form>
+				</td>
+			</tr>
+			{% empty %}
+			<tr><td colspan="4"><p class="estado-vacio">No hay usuarios con perfil todavía.</p></td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	</div>
+
+	<a class="admin-enlace" href="{% url 'administracion:panel' %}">← Volver al panel</a>
+</div>
+{% endblock %}

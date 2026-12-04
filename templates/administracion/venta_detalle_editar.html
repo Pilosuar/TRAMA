@@ -1,0 +1,84 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Editar detalle de venta{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Editar detalle</h1>
+		<a class="admin-btn pequeno" href="{% url 'administracion:venta_detalle' venta.id %}">← Volver</a>
+	</div>
+	<p class="admin-sub">Folio: {{ venta.id }} — el total se recalcula y se guarda en la venta</p>
+
+	<form method="post" class="admin-form">
+		{% csrf_token %}
+
+		<div class="tabla-scroll">
+		<table class="tabla-productos">
+			<thead>
+				<tr>
+					<th>Producto</th>
+					<th>Precio unitario</th>
+					<th>Cantidad</th>
+					<th>Subtotal</th>
+					<th>Quitar</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for l in lineas %}
+				<tr>
+					<td>
+						{{ l.nombre }}
+						<input type="hidden" name="pid" value="{{ l.producto_id }}">
+					</td>
+					<td><input class="input-tabla" type="number" name="precio" step="0.01" min="0" value="{{ l.precio }}"></td>
+					<td><input class="input-tabla" type="number" name="cantidad" min="1" value="{{ l.cantidad }}"></td>
+					<td class="celda-subtotal">${{ l.subtotal|floatformat:2 }}</td>
+					<td><input type="checkbox" name="eliminar" value="{{ forloop.counter0 }}" aria-label="Quitar {{ l.nombre }}"></td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		</div>
+
+		<h2 class="subtitulo-seccion">Agregar producto</h2>
+		<div class="agregar-fila">
+			<select name="nuevo_producto">
+				<option value="">— Selecciona un producto —</option>
+				{% for p in productos_catalogo %}
+				<option value="{{ p.id }}">{{ p.nombre }} (${{ p.precio|floatformat:2 }})</option>
+				{% endfor %}
+			</select>
+			<input type="number" name="nuevo_precio" step="0.01" min="0" placeholder="Precio (vacío = catálogo)">
+			<input type="number" name="nuevo_cantidad" min="1" placeholder="Cantidad">
+		</div>
+
+		<p class="venta-total-edit">Total: <span id="total-edit">${{ venta.total|floatformat:2 }}</span></p>
+
+		<button type="submit">Guardar detalle</button>
+	</form>
+</div>
+
+<script>
+(function () {
+	function num(v) { var n = parseFloat(v); return isNaN(n) || n < 0 ? 0 : n; }
+	function recalcular() {
+		var total = 0;
+		document.querySelectorAll('table tbody tr').forEach(function (fila) {
+			var precio = fila.querySelector('input[name="precio"]');
+			var cantidad = fila.querySelector('input[name="cantidad"]');
+			if (!precio || !cantidad) return;
+			var sub = num(precio.value) * Math.max(0, Math.floor(num(cantidad.value)));
+			var celda = fila.querySelector('.celda-subtotal');
+			if (celda) celda.textContent = '$' + sub.toFixed(2);
+			total += sub;
+		});
+		var t = document.getElementById('total-edit');
+		if (t) t.textContent = '$' + total.toFixed(2);
+	}
+	document.querySelectorAll('input[name="precio"], input[name="cantidad"]').forEach(function (el) {
+		el.addEventListener('input', recalcular);
+	});
+})();
+</script>
+{% endblock %}

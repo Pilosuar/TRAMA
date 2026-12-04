@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Tienda</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+</head>
+<body>
+	<header>
+		<nav>
+			<a href="{% url 'catalogo:index' %}" class="nav-logo">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa">
+			</a>
+			<ul>
+				<li><a href="{% url 'catalogo:index' %}">Inicio</a></li>
+				<li><a href="{% url 'catalogo:shop_main' %}">Catálogo</a></li>
+				<li><a href="{% url 'carrito:ver' %}">Carrito{% if CARRITO_CONTADOR %} ({{ CARRITO_CONTADOR }}){% endif %}</a></li>
+				<li><a href="{% url 'administracion:login' %}">Administración</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<main>
+		{% block main %}
+		<section class="productos-tienda">
+			<h1>Nuestra colección</h1>
+
+			{% if productos %}
+				<div class="producto-grid">
+					{% for p in productos %}
+					<a class="producto-card" href="{% url 'catalogo:producto_detalle' p.id %}">
+						{% if p.imagen %}
+							<img src="{{ p.url_imagen }}" alt="{{ p.nombre }}">
+						{% else %}
+							<div class="producto-sin-foto">Sin imagen</div>
+						{% endif %}
+						<div class="producto-datos">
+							<h2>{{ p.nombre }}</h2>
+							<p class="producto-precio">${{ p.precio|floatformat:2 }}</p>
+							<p class="producto-meta">Talla {{ p.talla }}{% if p.categoria %} · {{ p.categoria }}{% endif %}</p>
+							{% if p.descripcion %}
+								<p class="producto-desc">{{ p.descripcion }}</p>
+							{% endif %}
+							<p class="producto-stock">Stock disponible: {{ p.stock }}</p>
+						</div>
+					</a>
+					{% endfor %}
+				</div>
+			{% else %}
+				<p class="estado-vacio">No hay productos disponibles por el momento.</p>
+			{% endif %}
+		</section>
+		{% endblock %}
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-marca">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa" class="footer-logo">
+				<p>&copy; 2026 Tienda de ropa. Todos los derechos reservados.</p>
+			</div>
+
+			<div class="footer-col">
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="#">Sobre nosotros</a></li>
+					<li><a href="#">Nuestras tiendas</a></li>
+					<li><a href="#">Medios de pago</a></li>
+					<li><a href="#">Trabaja con nosotros</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="#">Preguntas frecuentes</a></li>
+					<li><a href="#">Rastreo de pedidos</a></li>
+					<li><a href="#">Envíos y entregas</a></li>
+					<li><a href="#">Cambios y devoluciones</a></li>
+					<li><a href="#">Contáctanos</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Legales</h3>
+				<ul>
+					<li><a href="#">Aviso de privacidad</a></li>
+					<li><a href="#">Términos y condiciones</a></li>
+					<li><a href="#">Política de cookies</a></li>
+					<li><a href="#">Política de envíos</a></li>
+				</ul>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

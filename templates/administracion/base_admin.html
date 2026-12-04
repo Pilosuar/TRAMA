@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{% block titulo %}Administración{% endblock %} | TRAMA</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+	<link rel="stylesheet" href="{% static 'css/admin.css' %}?v={{ ADMIN_CSS_VERSION }}">
+</head>
+<body class="admin-layout">
+	<aside class="sidebar">
+		<a class="sidebar-salir" href="{% url 'administracion:logout' %}">Cerrar sesión</a>
+		<nav class="sidebar-nav">
+			{% with n=request.resolver_match.url_name %}
+			<a class="sidebar-link{% if n == 'panel' %} activo{% endif %}" href="{% url 'administracion:panel' %}">Panel</a>
+			<a class="sidebar-link{% if n == 'productos' or n == 'producto_crear' or n == 'producto_editar' or n == 'producto_eliminar' %} activo{% endif %}" href="{% url 'administracion:productos' %}">Productos</a>
+			<a class="sidebar-link{% if n == 'ventas' or n == 'venta_detalle' or n == 'venta_editar' or n == 'venta_detalle_editar' or n == 'venta_eliminar' %} activo{% endif %}" href="{% url 'administracion:ventas' %}">Ventas</a>
+			{% if request.session.fb_rol == 'admin' %}
+			<a class="sidebar-link{% if n == 'usuarios' or n == 'registro' %} activo{% endif %}" href="{% url 'administracion:usuarios' %}">Usuarios</a>
+			<a class="sidebar-link{% if n == 'bitacora' %} activo{% endif %}" href="{% url 'administracion:bitacora' %}">Bitácora</a>
+			{% endif %}
+			{% endwith %}
+		</nav>
+		<p class="sidebar-usuario">{{ request.session.fb_email }} <span class="sidebar-rol">{{ request.session.fb_rol }}</span></p>
+	</aside>
+
+	<div class="admin-contenido">
+		{% if messages %}
+			<div class="admin-mensajes">
+				{% for mensaje in messages %}
+					<p class="admin-{{ mensaje.tags }}">{{ mensaje }}</p>
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		{% block contenido %}{% endblock %}
+	</div>
+</body>
+</html>

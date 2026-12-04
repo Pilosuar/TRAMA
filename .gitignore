@@ -1,0 +1,41 @@
+# ======================================================================
+# SEGURIDAD — nunca subir a GitHub
+# ======================================================================
+
+# Credenciales del proyecto (Supabase, Firebase, Cloudinary)
+.env
+.env.*
+!.env.example
+
+# Base de datos local (sesiones Django, carrito, pagos en pruebas)
+db.sqlite3
+*.sqlite3
+
+# Cualquier clave o certificado suelto
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# ======================================================================
+# Python / Django
+# ======================================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Salida de collectstatic (se genera en el build de Render)
+staticfiles/
+
+# ======================================================================
+# Sistema y editores
+# ======================================================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log

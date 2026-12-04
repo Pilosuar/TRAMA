@@ -1,0 +1,28 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Editar venta{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Editar datos de la venta</h1>
+		<a class="admin-btn pequeno" href="{% url 'administracion:venta_detalle' venta.id %}">← Volver</a>
+	</div>
+	<p class="admin-sub">Folio: {{ venta.id }}</p>
+
+	<form method="post" class="admin-form">
+		{% csrf_token %}
+
+		<label for="nombres">Nombres</label>
+		<input type="text" id="nombres" name="nombres" required value="{{ request.POST.nombres|default:venta.nombres }}">
+
+		<label for="apellidos">Apellidos</label>
+		<input type="text" id="apellidos" name="apellidos" required value="{{ request.POST.apellidos|default:venta.apellidos }}">
+
+		<label for="direccion">Dirección</label>
+		<input type="text" id="direccion" name="direccion" required value="{{ request.POST.direccion|default:venta.direccion }}">
+
+		<button type="submit">Guardar cambios</button>
+	</form>
+</div>
+{% endblock %}

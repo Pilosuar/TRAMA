@@ -1,0 +1,25 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Eliminar producto{% endblock %}
+
+{% block contenido %}
+	<div class="admin-card">
+		<h1>Eliminar producto</h1>
+		<p class="admin-sub">Esta acción no se puede deshacer</p>
+
+		<div class="confirmacion">
+			{% if producto.imagen %}
+				<img class="imagen-actual" src="{{ producto.url_imagen }}" alt="{{ producto.nombre }}">
+			{% endif %}
+			<p>¿Seguro que quieres eliminar <strong>"{{ producto.nombre }}"</strong> (${{ producto.precio }}, talla {{ producto.talla }})?</p>
+		</div>
+
+		<form method="post" class="admin-form">
+			{% csrf_token %}
+			<div class="botones-form">
+				<button type="submit" class="btn-peligro">Sí, eliminar</button>
+				<a class="btn-cancelar" href="{% url 'administracion:productos' %}">Cancelar</a>
+			</div>
+		</form>
+	</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Pago — TRAMA</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+</head>
+<body>
+	<header>
+		<nav>
+			<a href="{% url 'catalogo:index' %}" class="nav-logo">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa">
+			</a>
+			<ul>
+				<li><a href="{% url 'catalogo:index' %}">Inicio</a></li>
+				<li><a href="{% url 'catalogo:shop_main' %}">Catálogo</a></li>
+				<li><a href="{% url 'carrito:ver' %}">Carrito{% if CARRITO_CONTADOR %} ({{ CARRITO_CONTADOR }}){% endif %}</a></li>
+				<li><a href="{% url 'administracion:login' %}">Administración</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<main>
+		<section class="pago">
+			<h1>Finalizar compra</h1>
+			<p class="pago-nota">Pago simulado con tarjeta.</p>
+
+			{% if messages %}
+				<div class="mensajes">
+					{% for m in messages %}
+						<p class="mensaje {{ m.tags }}">{{ m }}</p>
+					{% endfor %}
+				</div>
+			{% endif %}
+
+			<div class="pago-cuerpo">
+				<form class="pago-form" method="post" action="{% url 'carrito:pago' %}">
+					{% csrf_token %}
+
+					<h2>Datos del comprador</h2>
+
+					<div class="form-fila">
+						<div class="form-campo {% if form.nombres.errors %}form-campo-error{% endif %}">
+							<label for="{{ form.nombres.id_for_label }}">{{ form.nombres.label }}</label>
+							{{ form.nombres }}
+							{% for e in form.nombres.errors %}<p class="form-error-texto">{{ e }}</p>{% endfor %}
+						</div>
+						<div class="form-campo {% if form.apellidos.errors %}form-campo-error{% endif %}">
+							<label for="{{ form.apellidos.id_for_label }}">{{ form.apellidos.label }}</label>
+							{{ form.apellidos }}
+							{% for e in form.apellidos.errors %}<p class="form-error-texto">{{ e }}</p>{% endfor %}
+						</div>
+					</div>
+
+					<div class="form-campo {% if form.direccion.errors %}form-campo-error{% endif %}">
+						<label for="{{ form.direccion.id_for_label }}">{{ form.direccion.label }}</label>
+						{{ form.direccion }}
+						{% for e in form.direccion.errors %}<p class="form-error-texto">{{ e }}</p>{% endfor %}
+					</div>
+
+					<h2>Pago con tarjeta</h2>
+
+					<div class="form-campo {% if form.tarjeta_numero.errors %}form-campo-error{% endif %}">
+						<label for="{{ form.tarjeta_numero.id_for_label }}">{{ form.tarjeta_numero.label }}</label>
+						{{ form.tarjeta_numero }}
+						{% for e in form.tarjeta_numero.errors %}<p class="form-error-texto">{{ e }}</p>{% endfor %}
+					</div>
+
+					<div class="form-fila form-fila-corta">
+						<div class="form-campo {% if form.tarjeta_vencimiento.errors %}form-campo-error{% endif %}">
+							<label for="{{ form.tarjeta_vencimiento.id_for_label }}">{{ form.tarjeta_vencimiento.label }}</label>
+							{{ form.tarjeta_vencimiento }}
+							{% for e in form.tarjeta_vencimiento.errors %}<p class="form-error-texto">{{ e }}</p>{% endfor %}
+						</div>
+						<div class="form-campo {% if form.tarjeta_cvv.errors %}form-campo-error{% endif %}">
+							<label for="{{ form.tarjeta_cvv.id_for_label }}">{{ form.tarjeta_cvv.label }}</label>
+							{{ form.tarjeta_cvv }}
+							{% for e in form.tarjeta_cvv.errors %}<p class="form-error-texto">{{ e }}</p>{% endfor %}
+						</div>
+					</div>
+
+					<button type="submit" class="btn-pagar">Pagar ${{ total|floatformat:2 }}</button>
+				</form>
+
+				<aside class="pago-resumen">
+					<h2>Resumen del pedido</h2>
+					<ul class="pago-lineas">
+						{% for linea in lineas %}
+						<li>
+							<span class="pago-linea-nombre">{{ linea.producto.nombre }} × {{ linea.cantidad }}</span>
+							<span class="pago-linea-subtotal">${{ linea.subtotal|floatformat:2 }}</span>
+						</li>
+						{% endfor %}
+					</ul>
+					<div class="pago-total">
+						<span>Total</span>
+						<span>${{ total|floatformat:2 }}</span>
+					</div>
+					<a class="volver-carrito" href="{% url 'carrito:ver' %}">← Volver al carrito</a>
+				</aside>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-marca">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa" class="footer-logo">
+				<p>© 2026 Tienda de ropa. Todos los derechos reservados.</p>
+			</div>
+
+			<div class="footer-col">
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="#">Sobre nosotros</a></li>
+					<li><a href="#">Nuestras tiendas</a></li>
+					<li><a href="#">Medios de pago</a></li>
+					<li><a href="#">Trabaja con nosotros</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="#">Preguntas frecuentes</a></li>
+					<li><a href="#">Rastreo de pedidos</a></li>
+					<li><a href="#">Envíos y entregas</a></li>
+					<li><a href="#">Cambios y devoluciones</a></li>
+					<li><a href="#">Contáctanos</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Legales</h3>
+				<ul>
+					<li><a href="#">Aviso de privacidad</a></li>
+					<li><a href="#">Términos y condiciones</a></li>
+					<li><a href="#">Política de cookies</a></li>
+					<li><a href="#">Política de envíos</a></li>
+				</ul>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Compra confirmada — TRAMA</title>
+	<link rel="icon" href="{% static 'logo_ico.ico' %}">
+	<link rel="stylesheet" href="{% static 'css/index.css' %}?v={{ INDEX_CSS_VERSION }}">
+</head>
+<body>
+	<header>
+		<nav>
+			<a href="{% url 'catalogo:index' %}" class="nav-logo">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa">
+			</a>
+			<ul>
+				<li><a href="{% url 'catalogo:index' %}">Inicio</a></li>
+				<li><a href="{% url 'catalogo:shop_main' %}">Catálogo</a></li>
+				<li><a href="{% url 'carrito:ver' %}">Carrito{% if CARRITO_CONTADOR %} ({{ CARRITO_CONTADOR }}){% endif %}</a></li>
+				<li><a href="{% url 'administracion:login' %}">Administración</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<main>
+		<section class="confirmacion">
+			<div class="confirmacion-tarjeta">
+				<p class="confirmacion-icono">✓</p>
+				<h1>¡Gracias por tu compra, {{ venta.nombres }}!</h1>
+				<p class="confirmacion-sub">Tu pago simulado fue aprobado. Hemos registrado tu pedido.</p>
+
+				<p class="confirmacion-folio">Folio: {{ venta.id }}</p>
+
+				<div class="confirmacion-datos">
+					<div>
+						<span class="confirmacion-etiqueta">Comprador</span>
+						<span>{{ venta.nombres }} {{ venta.apellidos }}</span>
+					</div>
+					<div>
+						<span class="confirmacion-etiqueta">Dirección</span>
+						<span>{{ venta.direccion }}</span>
+					</div>
+					<div>
+						<span class="confirmacion-etiqueta">Método de pago</span>
+						<span>Tarjeta •••• {{ venta.tarjeta_ultimos }} (simulado)</span>
+					</div>
+					<div>
+						<span class="confirmacion-etiqueta">Fecha</span>
+						<span>{{ venta.creado_en|slice:":10" }}</span>
+					</div>
+				</div>
+
+				<table class="confirmacion-tabla">
+					<thead>
+						<tr>
+							<th>Producto</th>
+							<th>Cant.</th>
+							<th>Precio</th>
+							<th>Subtotal</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for d in detalles %}
+						<tr>
+							<td>{{ d.nombre }}</td>
+							<td>{{ d.cantidad }}</td>
+							<td>${{ d.precio|floatformat:2 }}</td>
+							<td>${{ d.subtotal|floatformat:2 }}</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+					<tfoot>
+						<tr>
+							<td colspan="3">Total</td>
+							<td>${{ venta.total|floatformat:2 }}</td>
+						</tr>
+					</tfoot>
+				</table>
+
+				<a class="btn-seguir" href="{% url 'catalogo:shop_main' %}">Seguir comprando</a>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="footer-inner">
+			<div class="footer-marca">
+				<img src="{% static 'logo_lineal.png' %}" alt="Tienda de ropa" class="footer-logo">
+				<p>© 2026 Tienda de ropa. Todos los derechos reservados.</p>
+			</div>
+
+			<div class="footer-col">
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="#">Sobre nosotros</a></li>
+					<li><a href="#">Nuestras tiendas</a></li>
+					<li><a href="#">Medios de pago</a></li>
+					<li><a href="#">Trabaja con nosotros</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="#">Preguntas frecuentes</a></li>
+					<li><a href="#">Rastreo de pedidos</a></li>
+					<li><a href="#">Envíos y entregas</a></li>
+					<li><a href="#">Cambios y devoluciones</a></li>
+					<li><a href="#">Contáctanos</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h3>Legales</h3>
+				<ul>
+					<li><a href="#">Aviso de privacidad</a></li>
+					<li><a href="#">Términos y condiciones</a></li>
+					<li><a href="#">Política de cookies</a></li>
+					<li><a href="#">Política de envíos</a></li>
+				</ul>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

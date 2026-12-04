@@ -1,0 +1,26 @@
+# ======================================================================
+# Proyecto TRAMA — dependencias para Render
+# Instalación en Render: pip install -r requirements.txt
+# Build command: python manage.py collectstatic --noinput
+# Start command: gunicorn proyecto.wsgi
+# ======================================================================
+
+# Framework
+Django==6.1.3
+
+# Carga del archivo .env (SUPABASE_*, FIREBASE_*, CLOUDINARY_URL)
+python-dotenv==1.2.4
+
+# Clientes de servicios en la nube
+httpx==0.28.1          # Firestore y Firebase Auth (API REST)
+cloudinary==1.47.0     # Imágenes de productos
+supabase==2.34.1       # Supabase / PostgREST (incluye postgrest, storage3, realtime)
+
+# Django ImageField
+pillow==13.0.0
+
+# Servidor WSGI para Render (Linux)
+gunicorn==27.0.1
+
+# Archivos estáticos en producción (collectstatic -> whitenoise)
+whitenoise==6.12.0

@@ -1,0 +1,57 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+	<div class="admin-card">
+		<h1>{{ titulo }}</h1>
+		<p class="admin-sub">Completa los datos del producto</p>
+
+		{% if form.errors %}
+			<p class="admin-error">Revisa los campos marcados en rojo.</p>
+		{% endif %}
+
+		<form method="post" class="admin-form" enctype="multipart/form-data">
+			{% csrf_token %}
+
+			<label for="id_nombre">Nombre *</label>
+			{{ form.nombre }}
+			{% if form.nombre.errors %}<p class="campo-error">{{ form.nombre.errors.0 }}</p>{% endif %}
+
+			<label for="id_precio">Precio *</label>
+			{{ form.precio }}
+			{% if form.precio.errors %}<p class="campo-error">{{ form.precio.errors.0 }}</p>{% endif %}
+
+			<div class="fila-doble">
+				<div>
+					<label for="id_talla">Talla</label>
+					{{ form.talla }}
+				</div>
+				<div>
+					<label for="id_stock">Stock</label>
+					{{ form.stock }}
+				</div>
+			</div>
+
+			<label for="id_categoria">Categoría</label>
+			{{ form.categoria }}
+
+			<label for="id_descripcion">Descripción</label>
+			{{ form.descripcion }}
+			{% if form.descripcion.errors %}<p class="campo-error">{{ form.descripcion.errors.0 }}</p>{% endif %}
+
+			<label for="id_imagen">Imagen</label>
+			{% if modo == 'editar' and producto.imagen %}
+				<img class="imagen-actual" src="{{ producto.url_imagen }}" alt="Imagen actual">
+				<p class="nota-imagen">Imagen actual. Selecciona otra para reemplazarla.</p>
+			{% endif %}
+			{{ form.imagen }}
+			{% if form.imagen.errors %}<p class="campo-error">{{ form.imagen.errors.0 }}</p>{% endif %}
+
+			<div class="botones-form">
+				<button type="submit">{% if modo == 'crear' %}Agregar producto{% else %}Guardar cambios{% endif %}</button>
+				<a class="btn-cancelar" href="{% url 'administracion:productos' %}">Cancelar</a>
+			</div>
+		</form>
+	</div>
+{% endblock %}

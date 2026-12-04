@@ -1,0 +1,74 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Detalle de venta{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Venta</h1>
+		<div class="titulo-acciones">
+			{% if puede_editar %}
+			<a class="admin-btn pequeno" href="{% url 'administracion:venta_editar' venta.id %}">Editar datos</a>
+			{% if venta.detalle %}
+			<a class="admin-btn pequeno" href="{% url 'administracion:venta_detalle_editar' venta.id %}">Editar detalle</a>
+			{% endif %}
+			<a class="admin-btn pequeno peligro" href="{% url 'administracion:venta_eliminar' venta.id %}">Eliminar</a>
+			{% endif %}
+			<a class="admin-btn pequeno" href="{% url 'administracion:ventas' %}">← Volver</a>
+		</div>
+	</div>
+	<p class="admin-sub">Folio: {{ venta.id }}</p>
+
+	<div class="venta-datos">
+		<div>
+			<span>Comprador</span>
+			<strong>{{ venta.nombres }} {{ venta.apellidos }}</strong>
+		</div>
+		<div>
+			<span>Dirección</span>
+			<strong>{{ venta.direccion }}</strong>
+		</div>
+		<div>
+			<span>Fecha</span>
+			<strong>{{ venta.creado_en|slice:":16"|cut:"T" }}</strong>
+		</div>
+		<div>
+			<span>Pago</span>
+			<strong>Tarjeta •••• {{ venta.tarjeta_ultimos }} (simulado)</strong>
+		</div>
+		<div>
+			<span>Total</span>
+			<strong>${{ venta.total|floatformat:2 }}</strong>
+		</div>
+	</div>
+
+	<div class="tabla-scroll">
+	<table class="tabla-productos">
+		<thead>
+			<tr>
+				<th>Producto</th>
+				<th>Cant.</th>
+				<th>Precio</th>
+				<th>Subtotal</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for d in detalles %}
+			<tr>
+				<td>{{ d.nombre }}</td>
+				<td>{{ d.cantidad }}</td>
+				<td>${{ d.precio|floatformat:2 }}</td>
+				<td>${{ d.subtotal|floatformat:2 }}</td>
+			</tr>
+			{% empty %}
+			<tr><td colspan="4"><p class="estado-vacio">Sin productos en el detalle.</p></td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	</div>
+
+	{% if not puede_editar %}
+	<p class="admin-note">Modo solo lectura (rol vendedor).</p>
+	{% endif %}
+</div>
+{% endblock %}

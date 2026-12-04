@@ -1,0 +1,41 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Bitácora{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Bitácora de auditoría</h1>
+	</div>
+	<p class="admin-sub">Acciones administrativas registradas en Firestore (colección <strong>bitacora</strong>)</p>
+
+	<div class="tabla-scroll">
+	<table class="tabla-productos">
+		<thead>
+			<tr>
+				<th>Fecha</th>
+				<th>Usuario</th>
+				<th>Acción</th>
+				<th>Entidad</th>
+				<th>Detalle</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for e in entradas %}
+			<tr>
+				<td>{{ e.creado_en|slice:":10" }} {{ e.creado_en|slice:"11:16" }}</td>
+				<td>{{ e.usuario }}</td>
+				<td>{{ e.accion }}</td>
+				<td>{{ e.entidad }}{% if e.entidad_id %} <small>({{ e.entidad_id|slice:":8" }}…)</small>{% endif %}</td>
+				<td>{{ e.detalle }}</td>
+			</tr>
+			{% empty %}
+			<tr><td colspan="5"><p class="estado-vacio">Aún no hay registros en la bitácora.</p></td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	</div>
+
+	<a class="admin-enlace" href="{% url 'administracion:panel' %}">← Volver al panel</a>
+</div>
+{% endblock %}

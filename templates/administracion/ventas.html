@@ -1,0 +1,41 @@
+{% extends 'administracion/base_admin.html' %}
+
+{% block titulo %}Ventas{% endblock %}
+
+{% block contenido %}
+<div class="admin-card ancho">
+	<div class="admin-titulo">
+		<h1>Ventas</h1>
+	</div>
+	<p class="admin-sub">Historial de compras registradas</p>
+
+	<div class="tabla-scroll">
+	<table class="tabla-productos">
+		<thead>
+			<tr>
+				<th>Comprador</th>
+				<th>Fecha</th>
+				<th>Total</th>
+				<th>Detalles</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for v in ventas %}
+			<tr>
+				<td>{{ v.nombres }} {{ v.apellidos }}</td>
+				<td>{{ v.creado_en|slice:":10" }}</td>
+				<td>${{ v.total|floatformat:2 }}</td>
+				<td class="acciones">
+					<a class="btn-editar" href="{% url 'administracion:venta_detalle' v.id %}">Ver</a>
+				</td>
+			</tr>
+			{% empty %}
+			<tr><td colspan="4"><p class="estado-vacio">Aún no hay ventas registradas.</p></td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	</div>
+
+	<a class="admin-enlace" href="{% url 'administracion:panel' %}">← Volver al panel</a>
+</div>
+{% endblock %}

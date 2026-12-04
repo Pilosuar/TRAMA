@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ¿Es el usuario autenticado un admin? (perfil usuarios/{uid}.rol == 'admin')
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'admin';
+    }
+
+    // usuarios/{uid}: el rol (admin|vendedor) vive aquí.
+    // La app escribe siempre desde el servidor con el idToken del usuario en sesión.
+    match /usuarios/{uid} {
+      // Cada quien lee su propio perfil; un admin lee todos (módulo Usuarios).
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+
+      // Auto-registro: solo puede crear su propio perfil y siempre como 'vendedor'.
+      // El panel admin crea perfiles con el token del admin (isAdmin).
+      allow create: if isAdmin()
+        || (request.auth.uid == uid && request.resource.data.rol == 'vendedor');
+
+      // Actualizar datos/roles: cualquier sesión autenticada.
+      // (el rol lo decide la app: el panel solo lo cambia siendo admin)
+      allow update: if request.auth != null;
+
+      allow delete: if isAdmin();
+    }
+
+    // Detalle de venta (productos, precios, cantidades).
+    // Solo contiene datos de catálogo, nada del comprador (eso queda en Supabase).
+    // El checkout es anónimo: la app escribe/lee solo con la API key (sin idToken).
+    match /detalles/{docId} {
+      allow read, write: if true;
+    }
+
+    // Bitácora de auditoría (acciones del panel): solo admin.
+    // La app registra con el idToken del admin en sesión; nadie más lee ni escribe.
+    match /bitacora/{docId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
