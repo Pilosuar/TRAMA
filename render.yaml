@@ -5,7 +5,6 @@ services:
   - type: web
     name: trama
     runtime: python
-    repo: https://github.com/Pilosuar/TRAMA.git
     branch: main
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
@@ -21,9 +20,14 @@ services:
         value: "https://trama.onrender.com"
       - key: FIREBASE_PROJECT_ID
         value: bd-nube-24111
-      # Pegar los valores reales desde .env en el dashboard de Render:
+      # Pedir valor en el dashboard al crear el Blueprint:
       - key: SUPABASE_URL
+        sync: false
       - key: SUPABASE_KEY
+        sync: false
       - key: SUPABASE_SERVICE_KEY
+        sync: false
       - key: FIREBASE_API_KEY
+        sync: false
       - key: CLOUDINARY_URL
+        sync: false
