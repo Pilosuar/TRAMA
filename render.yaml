@@ -1,0 +1,29 @@
+# Render blueprint — Web Service en https://trama.onrender.com
+# El service name "trama" define la URL; si está tomado, cámbialo en el
+# dashboard y actualiza CSRF_TRUSTED_ORIGINS en consecuencia.
+services:
+  - type: web
+    name: trama
+    runtime: python
+    repo: https://github.com/Pilosuar/TRAMA.git
+    branch: main
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput
+    startCommand: gunicorn proyecto.wsgi --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://trama.onrender.com"
+      - key: FIREBASE_PROJECT_ID
+        value: bd-nube-24111
+      # Pegar los valores reales desde .env en el dashboard de Render:
+      - key: SUPABASE_URL
+      - key: SUPABASE_KEY
+      - key: SUPABASE_SERVICE_KEY
+      - key: FIREBASE_API_KEY
+      - key: CLOUDINARY_URL
